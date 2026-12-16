@@ -1,260 +1,91 @@
-<h1 align="center">
-  <br>
-  <a href="https://lakshman-natours.herokuapp.com/"><img src="https://github.com/lgope/Natours/blob/master/public/img/logo-green-round.png" alt="Natours" width="200"></a>
-  <br>
-  Natours
-  <br>
-</h1>
-
-<h4 align="center">An awesome tour booking site built on top of <a href="https://nodejs.org/en/" target="_blank">NodeJS</a>.</h4>
-
- <p align="center">
- <a href="#deployed-version">Demo</a> •
-  <a href="#key-features">Key Features</a> •
-  <a href="#demonstration">Demonstration</a> •
-  <a href="#how-to-use">How To Use</a> •
-  <a href="#api-usage">API Usage</a> •
-  <a href="#deployment">Deployment</a> •
-  <a href="#build-with">Build With</a> •
-  <a href="#to-do">To-do</a> •
-  <a href="#installation">Installation</a> • 
-  <a href="#known-bugs">Known Bugs</a> • 
-  <a href="#future-updates">Future Updates</a> • 
-  <a href="#acknowledgement">Acknowledgement</a>
+<p align="center">
+  <img src="public/img/logo-green-round.png" alt="Natours" width="120">
 </p>
 
-## Key Features 📝
+# Natours
 
-- Authentication and Authorization
-    - Sign up, Log in, Logout, Update, and reset password.
-- User profile
-    - Update username, photo, email, password, and other information
-    - A user can be either a regular user or an admin or a lead guide or a guide.
-    - When a user signs up, that user by default regular user.
-- Tour
-    - Manage booking, check tour map, check users' reviews and rating
-    - Tours can be created by an admin user or a lead-guide.
-    - Tours can be seen by every user.
-    - Tours can be updated by an admin user or a lead guide.
-    - Tours can be deleted by an admin user or a lead-guide.
-- Bookings
-    - Only regular users can book tours (make a payment).
-    - Regular users can not book the same tour twice.
-    - Regular users can see all the tours they have booked.
-    - An admin user or a lead guide can see every booking on the app.
-    - An admin user or a lead guide can delete any booking.
-    - An admin user or a lead guide can create a booking (manually, without payment).
-    - An admin user or a lead guide can not create a booking for the same user twice.
-    - An admin user or a lead guide can edit any booking.
-- Reviews
-    - Only regular users can write reviews for tours that they have booked.
-    - All users can see the reviews of each tour.
-    - Regular users can edit and delete their own reviews.
-    - Regular users can not review the same tour twice.
-    - An admin can delete any review.
-- Favorite Tours
-    - A regular user can add any of their booked tours to their list of favorite tours.
-    - A regular user can remove a tour from their list of favorite tours.
-    - A regular user can not add a tour to their list of favorite tours when it is already a favorite.
-- Credit card Payment
+A tour booking web app with Stripe payments, user accounts and a REST API. Built with Node.js, Express, MongoDB and Pug.
 
-## Demonstration 🖥️
+<!-- Screenshot: add a picture or GIF of the tour overview and tour page here -->
+<!-- ![Natours tour page](docs/screenshot.png) -->
 
-#### Home Page :
+## Features
 
-![natoursHomePageonline-video-cutt](https://user-images.githubusercontent.com/58518192/72606801-7ebe0680-3949-11ea-8e88-613f022a64e5.gif)
+- Accounts: sign up, log in, log out, forgot and reset password by email, update profile and photo.
+- Roles: user, guide, lead guide and admin. Routes are protected with JWT and role checks.
+- Tours: create, update and delete (admin and lead guide), with image upload and resizing.
+- Maps and geo queries: tour locations on a Mapbox map, tours within a radius, distances from a point.
+- Stats: tour stats and a monthly plan built with MongoDB aggregation.
+- Reviews: users can review tours, with ratings averaged on each tour.
+- Bookings: pay with Stripe Checkout. A Stripe webhook creates the booking, and users see their tours on "My tours".
+- Security: helmet, rate limiting, NoSQL injection and XSS cleaning, and parameter pollution protection.
 
-#### Tour Details :
+## Tech stack
 
-![tourOverviewonline-video-cutterc](https://user-images.githubusercontent.com/58518192/72606859-a0b78900-3949-11ea-8f0d-ef44c789957b.gif)
+| Part | Tools |
+| --- | --- |
+| Backend | Node.js, Express, Mongoose |
+| Database | MongoDB |
+| Views | Pug templates, Parcel for the front-end bundle |
+| Auth | JSON Web Tokens in cookies, bcrypt |
+| Payments | Stripe Checkout and webhooks |
+| Email | Nodemailer (Mailtrap in dev, SendGrid in production) |
+| Images | Multer and Sharp |
+| Maps | Mapbox |
 
-#### Payment Process :
+## API
 
-![paymentprocess-1-ycnhrceamp4-7fW](https://user-images.githubusercontent.com/58518192/72606973-d9eff900-3949-11ea-9a2e-f84a6581bef3.gif)
+Main resources under `/api/v1`:
 
-#### Booked Tours :
+- `/tours` with `/top-5-cheap`, `/tour-stats`, `/monthly-plan/:year`, `/tours-within/:distance/center/:latlng/unit/:unit` and `/distances/:latlng/unit/:unit`
+- `/users` with `/signup`, `/login`, `/forgotPassword`, `/resetPassword/:token`, `/me`
+- `/reviews` and nested `/tours/:tourId/reviews`
+- `/bookings` with `/checkout-session/:tourId`
 
-![rsz_bookedtours](https://user-images.githubusercontent.com/58518192/72607747-6a7b0900-394b-11ea-8b9f-5330531ca2eb.png)
+A Postman collection is included: `natours-postman-collection.json`.
 
-#### User Profile :
+## Run it locally
 
-![rsz_userprofile](https://user-images.githubusercontent.com/58518192/72607635-44edff80-394b-11ea-8943-64c48f6f19aa.png)
+The project targets Node.js 10 (see `package.json`).
 
-#### Admin Profile :
+1. Install dependencies:
 
-![rsz_adminprofile](https://user-images.githubusercontent.com/58518192/72607648-4d463a80-394b-11ea-972f-a73160cfaa5b.png)
+   ```bash
+   npm install
+   ```
 
-## How To Use 🤔
+2. Create a `config.env` file in the project root:
 
-### Book a tour
+   ```
+   NODE_ENV=development
+   PORT=3000
+   DATABASE=<your MongoDB connection string with <PASSWORD>>
+   DATABASE_PASSWORD=<your MongoDB password>
+   JWT_SECRET=<a long random string>
+   JWT_EXPIRES_IN=90d
+   JWT_COOKIE_EXPIRES_IN=90
+   EMAIL_HOST=smtp.mailtrap.io
+   EMAIL_PORT=2525
+   EMAIL_USERNAME=<mailtrap user>
+   EMAIL_PASSWORD=<mailtrap password>
+   EMAIL_FROM=<your email>
+   SENDGRID_USERNAME=apikey
+   SENDGRID_PASSWORD=<sendgrid key>
+   STRIPE_SECRET_KEY=<stripe test secret key>
+   STRIPE_WEBHOOK_SECRET=<stripe webhook secret>
+   ```
 
-- Login to the site
-- Search for tours that you want to book
-- Book a tour
-- Proceed to the payment checkout page
-- Enter the card details (Test Mood):
-  ```
-  - Card No. : 4242 4242 4242 4242
-  - Expiry date: 02 / 22
-  - CVV: 222
-  ```
-- Finished!
+3. Load the sample tours, users and reviews:
 
-### Manage your booking
+   ```bash
+   node dev-data/data/import-dev-data.js --import
+   ```
 
-- Check the tour you have booked on the "Manage Booking" page in your user settings. You'll be automatically redirected to this
-  page after you have completed the booking.
+4. Build the front-end bundle and start the server:
 
-### Update your profile
+   ```bash
+   npm run build:js
+   npm run dev
+   ```
 
-- You can update your own username, profile photo, email, and password.
-
-## API Usage
-
-Before using the API, you need to set the variables in Postman depending on your environment (development or production). Simply add:
-
-```
-- {{URL}} with your hostname as value (Eg. http://127.0.0.1:3000 or http://www.example.com)
-- {{password}} with your user password as value.
-```
-
-Check [Natours API Documentation](https://documenter.getpostman.com/view/8893042/SW7c37V6) for more info.
-
-<b> API Features: </b>
-
-Tours List 👉🏻 https://lgope-natours.onrender.com/api/v1/tours
-
-Tours State 👉🏻 https://lgope-natours.onrender.com/api/v1/tours/tour-stats
-
-Get Top 5 Cheap Tours 👉🏻 https://lgope-natours.onrender.com/api/v1/tours/top-5-cheap
-
-Get Tours Within Radius 👉🏻 https://lgope-natours.onrender.com/api/v1/tours/tours-within/200/center/34.098453,-118.096327/unit/mi
-
-## Deployment 🌍
-
-The website is deployed with git into Heroku. Below are the steps taken:
-
-```
-git init
-git add -A
-git commit -m "Commit message"
-heroku login
-heroku create
-heroku config:set CONFIG_KEY=CONFIG_VALUE
-parcel build ./public/js/index.js --out-dir ./public/js --out-file bundle.js
-git push heroku master
-heroku open
-```
-
-You can also change your website URL by running this command:
-
-```
-heroku apps: rename natours-users
-```
-
-## Build With 🏗️
-
-- [NodeJS](https://nodejs.org/en/) - JS runtime environment
-- [Express](http://expressjs.com/) - The web framework used
-- [Mongoose](https://mongoosejs.com/) - Object Data Modelling (ODM) library
-- [MongoDB Atlas](https://www.mongodb.com/cloud/atlas) - Cloud database service
-- [Pug](https://pugjs.org/api/getting-started.html) - High performance template engine
-- [JSON Web Token](https://jwt.io/) - Security token
-- [ParcelJS](https://parceljs.org/) - Blazing fast, zero configuration web application bundler
-- [Stripe](https://stripe.com/) - Online payment API and Making payments on the app.
-- [Postman](https://www.getpostman.com/) - API testing
-- [Mailtrap](https://mailtrap.io/) & [Sendgrid](https://sendgrid.com/) - Email delivery platform
-- [Heroku](https://www.heroku.com/) - Cloud platform
-- [Mapbox](https://www.mapbox.com/) - Displaying the different locations of each tour.
-
-## To-do 🗒️
-
-- Review and rating
-    - Allow users to add a review directly at the website after they have taken a tour
-- Booking
-    - Prevent duplicate bookings after a user has booked that exact tour, implement favorite tours
-- Advanced authentication features
-    - Signup, confirm user email, log in with refresh token, two-factor authentication
-- And More! There's always room for improvement!
-
-## Setting Up Your Local Environment ⚙️
-
-If you wish to play around with the code base in your local environment, do the following
-
-```
-* Clone this repo to your local machine.
-* Using the terminal, navigate to the cloned repo.
-* Install all the necessary dependencies, as stipulated in the package.json file.
-* If you don't already have one, set up accounts with: MONGODB, MAPBOX, STRIPE, SENDGRID, and MAILTRAP. Please ensure to have at least basic knowledge of how these services work.
-* In your .env file, set environment variables for the following:
-    * DATABASE=your Mongodb database URL
-    * DATABASE_PASSWORD=your MongoDB password
-
-    * SECRET=your JSON web token secret
-    * JWT_EXPIRES_IN=90d
-    * JWT_COOKIE_EXPIRES_IN=90
-
-    * EMAIL_USERNAME=your mailtrap username
-    * EMAIL_PASSWORD=your mailtrap password
-    * EMAIL_HOST=smtp.mailtrap.io
-    * EMAIL_PORT=2525
-    * EMAIL_FROM=your real-life email address
-
-    * SENDGRID_USERNAME=apikey
-    * SENDGRID_PASSWORD=your sendgrid password
-
-    * STRIPE_SECRET_KEY=your stripe secret key
-    * STRIPE_WEBHOOK_SECRET=your stripe webhook secret
-
-* Start the server.
-* Your app should be running just fine.
-```
-
-#### Demo-`.env` file :
-
-![demo-env-file](https://github.com/lgope/Natours/assets/58518192/cf5b833f-2a48-48a1-aeb3-5ffea8967e33)
-
-## Installation 🛠️
-
-You can fork the app or you can git-clone the app into your local machine. Once done, please install all the
-dependencies by running
-
-```
-$ npm i
-Set your env variables
-$ npm run watch:js
-$ npm run build:js
-$ npm run dev (for development)
-$ npm run start:prod (for production)
-$ npm run debug (for debug)
-$ npm start
-Setting up ESLint and Prettier in VS Code 👇🏻
-$ npm i eslint prettier eslint-config-prettier eslint-plugin-prettier eslint-config-airbnb eslint-plugin-node
-eslint-plugin-import eslint-plugin-jsx-a11y  eslint-plugin-react --save-dev
-```
-
-## Contributing 💡
-
-Pull requests are welcome but please open an issue and discuss what you will do before 😊
-
-## Known Bugs 🚨
-
-Feel free to email me at muhammad.ibrahim.sallam@gmail.com if you run into any issues or have questions, ideas or concerns.
-Please enjoy and feel free to share your opinion, constructive criticism, or comments about my work. Thank you! 🙂
-
-## Future Updates 🪴
-
-- Enable PWA
-- Improve overall UX/UI and fix bugs
-- Featured Tours
-- Recently Viewed Tours
-- And More! There's always room for improvement!
-
-
-## Deployed Version 🚀
-
-Live demo (Feel free to visit) 👉🏻 : https://lgope-natours.onrender.com/
-
-## Acknowledgement 🙏🏻
-
-- This project is part of the online course I've taken at Udemy. Thanks to Jonas Schmedtmann for creating this awesome course! Link to the course: [Node.js, Express, MongoDB & More: The Complete Bootcamp 2019](https://www.udemy.com/course/nodejs-express-mongodb-bootcamp/)
+   The app runs on http://127.0.0.1:3000.
