@@ -6,9 +6,6 @@
 
 A tour booking web app with Stripe payments, user accounts and a REST API. Built with Node.js, Express, MongoDB and Pug.
 
-<!-- Screenshot: add a picture or GIF of the tour overview and tour page here -->
-<!-- ![Natours tour page](docs/screenshot.png) -->
-
 ## Features
 
 - Accounts: sign up, log in, log out, forgot and reset password by email, update profile and photo.
